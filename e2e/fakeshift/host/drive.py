@@ -199,6 +199,9 @@ def main():
         agent(f'start {src}')
         time.sleep(25)
         shot(f'{tag}-start')
+        # The first click may only close the network flyout of the first logon.
+        click(16384, 16384)
+        time.sleep(1.5)
         click(16384, 16384)
         time.sleep(1.5)
         scenarios(tag)

@@ -6,6 +6,7 @@ $H = 'http://10.0.2.2:8000'
 New-Item -ItemType Directory -Force C:\t, C:\out | Out-Null
 Start-Transcript C:\out\setup.log -Append | Out-Null
 Get-Process ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force
+New-Item -Path HKLM:\SYSTEM\CurrentControlSet\Control\Network\NewNetworkWindowOff -Force | Out-Null
 Copy-Item "$drive\*" C:\t -Recurse -Force
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:C:\t\keymon.exe /r:System.Windows.Forms.dll C:\t\keymon.cs
 $pw = (Get-Content C:\t\pw.txt -Raw).Trim()
@@ -33,7 +34,9 @@ while ($true) {
       }
       'kill' { Get-Process rustdesk -ErrorAction SilentlyContinue | Stop-Process -Force }
       'up' {
-        Send 'keymon.log' C:\out\keymon.log
+        # keymon keeps the log open for writing, so copy it with a sharing mode that allows that.
+        try { $src = [IO.File]::Open('C:\out\keymon.log', 'Open', 'Read', 'ReadWrite'); $dst = [IO.File]::Create('C:\out\keymon-copy.log'); $src.CopyTo($dst); $dst.Close(); $src.Close() } catch { }
+        Send 'keymon.log' C:\out\keymon-copy.log
         Get-Process | Select-Object Name, Id, SessionId, MainWindowTitle | Format-Table -AutoSize | Out-String -Width 200 | Set-Content C:\out\ps.txt
         Send 'ps.txt' C:\out\ps.txt
         Send 'setup.log' C:\out\setup.log
