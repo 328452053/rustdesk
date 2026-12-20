@@ -24,6 +24,8 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def _ok(self, body=b''):
         self.send_response(200)
+        # Windows PowerShell returns a body without a text type as bytes, so the agent saw no command.
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
